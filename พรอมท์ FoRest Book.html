@@ -1,0 +1,240 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>พรอมท์ FoRest Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="หน้ารวมพรอมท์ภาษาไทยสำหรับสั่ง AI สร้างระบบบัญชีร้านหนังสือด้วย Excel มีพรอมท์รวมสำหรับสั่งครั้งเดียว และพรอมท์แยก 7 ขั้น แต่ละอันมีปุ่มคัดลอก ใช้กับสมุดรายวัน บัญชีแยกประเภท งบทดลอง รายการค้า และไฟล์ทดสอบรายการผิด หน้าเรียบสีเขียวเข้ม">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a combined prompt first, then prompts grouped by the Excel file they build. */
+:root {
+  --bg: #F2F6F1;
+  --fg: #17301F;
+  --muted: #475A4D;
+  --card: #FFFFFF;
+  --line: #CFDACF;
+  --accent: #1F6B45;
+  --accent-ink: #FFFFFF;
+  --code-bg: #1F3D2B;
+  --code-fg: #EEF3EC;
+  --tag-bg: #E1ECDF;
+  --font-display: 'Prompt', 'Sarabun', Tahoma, sans-serif;
+  --font-body: 'Sarabun', Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101A14; --fg: #E8EFE9; --muted: #A9B9AE; --card: #17241C; --line: #2B3D31;
+    --accent: #7CCB9B; --accent-ink: #0B1710; --code-bg: #0B120E; --code-fg: #E8EFE9; --tag-bg: #22372A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101A14; --fg: #E8EFE9; --muted: #A9B9AE; --card: #17241C; --line: #2B3D31;
+  --accent: #7CCB9B; --accent-ink: #0B1710; --code-bg: #0B120E; --code-fg: #E8EFE9; --tag-bg: #22372A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { margin: 0; font-size: 15px; font-weight: 600; color: var(--accent); }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 6vw, 40px); line-height: 1.25; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); max-width: 62ch; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+nav a { text-decoration: none; color: var(--fg); background: var(--tag-bg); padding: 6px 14px; border-radius: 999px; font-size: 15px; }
+nav a:hover { outline: 2px solid var(--accent); }
+nav a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.3; }
+.group-note { margin: 0; color: var(--muted); font-size: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.4; }
+.tag { font-size: 14px; color: var(--muted); }
+button.copy {
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 16px;
+}
+button.copy:hover { filter: brightness(1.08); }
+pre.prompt {
+  margin: 0; padding: 16px 18px; border-radius: 10px; background: var(--code-bg); color: var(--code-fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0;
+}
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.map div { background: var(--tag-bg); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.map b { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.map span { font-size: 15px; color: var(--muted); }
+footer { color: var(--muted); font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { nav a { transition: outline-color .15s; } }
+</style>
+
+<div class="wrap">
+<header>
+<p class="eyebrow">ร้าน FoRest Book</p>
+<h1>พรอมท์สร้างระบบบัญชีด้วย Excel</h1>
+<p class="lead">ชุดพรอมท์สำหรับสั่ง AI สร้างระบบบัญชีร้านหนังสือ 3 ไฟล์ มีทั้งพรอมท์รวมที่สั่งครั้งเดียว และพรอมท์แยกรายขั้นสำหรับสั่งทีละขั้นแล้วตรวจผล กดปุ่มคัดลอกแล้วนำไปวางในแชตได้เลย ข้อมูลร้าน ทุน ชื่อลูกหนี้ และเดือนของรายการค้า แก้ให้ตรงกับร้านของคุณได้</p>
+<nav aria-label="ไปยังพรอมท์">
+<a href="#combined">พรอมท์รวม</a>
+<a href="#file1">ไฟล์ 1 ระบบบัญชี</a>
+<a href="#file2">ไฟล์ 2 รายการค้า</a>
+<a href="#file3">ไฟล์ 3 ไฟล์ทดสอบ</a>
+<a href="#check">ตรวจสอบ</a>
+</nav>
+</header>
+
+<section id="combined" aria-labelledby="h-combined">
+<h2 id="h-combined">พรอมท์รวม (สั่งครั้งเดียวได้ครบ 3 ไฟล์)</h2>
+<div class="card">
+<div class="card-head"><h3>พรอมท์เดียวจบ</h3><button class="copy" type="button" data-copy="p-combined">คัดลอก</button></div>
+<pre class="prompt" id="p-combined">ร้านของฉันชื่อ ร้าน FoRest Book ขายหนังสือวรรณกรรมเรื่องสั้นและนิยาย ซื้อมาขายไป ขายเฉพาะหน้าร้านทุกวัน
+ไม่คิด VAT ทุนเริ่มต้น 900,000 บาท
+
+ช่วยสร้างระบบบัญชีด้วย Excel โดยใช้สูตรอัตโนมัติทั้งหมด ไม่ใช้แมโคร แบ่งเป็น 3 ไฟล์
+
+ไฟล์ 1: ระบบบัญชี
+1) ชีต "ผังบัญชี" เหมาะกับร้านหนังสือ มีรหัส ชื่อ หมวด ด้านปกติ เพิ่มบัญชีใหม่ได้
+2) สมุดรายวัน 5 เล่ม แยกเป็นชีต
+   - ซื้อ: ซื้อเชื่อ เดบิตซื้อสินค้า เครดิตเจ้าหนี้การค้า
+   - ขาย: ขายหน้าร้านรายวัน 1 แถวต่อวัน แยกช่องเงินสด โอน/QR และขายเชื่อ
+   - รับเงิน และ จ่ายเงิน: มีช่องเงินสด เงินฝากธนาคาร และรหัสบัญชีคู่
+   - ทั่วไป: สำหรับรายการที่ลงเล่มเฉพาะไม่ได้ 1 เอกสารมีหลายบรรทัดได้
+   - ไม่ต้องมีทะเบียนคู่ค้า ให้พิมพ์ชื่อลูกหนี้/เจ้าหนี้ในสมุดรายวันได้เลย
+   - แถว "รวมทั้งสิ้น" อยู่ท้ายตาราง
+   - ทุกเล่มมีคอลัมน์ "ตรวจสอบ" แจ้งเตือนเมื่อข้อมูลไม่ครบหรือผิด
+   - ช่องกรอกเองเป็นตัวอักษรสีน้ำเงิน ช่องสูตรเป็นสีดำ
+3) บัญชีแยกประเภททั่วไป และบัญชีแยกประเภทย่อยลูกหนี้/เจ้าหนี้
+   - ผ่านรายการจากสมุดรายวันทุกเล่มโดยอัตโนมัติ
+   - แสดงยอดคงเหลือสะสม
+   - บัญชีย่อยต้องตรวจเทียบกับบัญชีคุมยอด 1130 และ 2110
+4) งบทดลองจากยอดคงเหลือของบัญชีแยกประเภท
+   - ถ้าเดบิตไม่เท่ากับเครดิต ให้ขึ้นแถบแจ้งเตือนสีแดงพร้อมยอดผลต่าง
+   - มีตารางตรวจสอบ: สมุดรายวันสมดุลไหม ผ่านรายการครบไหม ใช้รหัสบัญชีนอกผังไหม และบัญชีย่อยตรงบัญชีคุมยอดไหม
+5) ใส่ข้อมูลตัวอย่างจากไฟล์ 2 ลงสมุดรายวันให้ครบ
+6) ชีต "วิธีใช้" บอกวิธีใช้และสมมติฐาน
+
+ไฟล์ 2: รายการค้า
+- อย่างน้อย 15 รายการ ครบทั้ง 5 สมุดรายวัน เป็นเดือนพฤศจิกายน 2569
+- ขายทุกวัน และมีลูกหนี้คือ ร้านคาเฟ่ เมเปิ้ลครัช ขายเชื่อ 2 วัน
+- แสดงวันที่ เลขที่เอกสาร คำอธิบาย สมุดรายวันที่ลง เดบิต เครดิต จำนวนเงิน
+
+ไฟล์ 3: ไฟล์ทดสอบรายการผิด
+- สำเนาของไฟล์ 1 ที่ใส่ข้อผิดพลาด 5-6 จุด เช่น เดบิตไม่เท่ากับเครดิต ใช้รหัสบัญชีที่ไม่มีในผัง
+  ขายเชื่อหรือซื้อเชื่อโดยไม่ระบุชื่อคู่ค้า
+- ระบบต้องแจ้งเตือนทุกจุด ห้ามเฉลยในไฟล์ ให้บอกฉันในแชตเท่านั้น
+
+ก่อนส่งมอบ ให้คำนวณสูตรใหม่และตรวจว่าไม่มีสูตรผิดพลาด
+ไฟล์ 1 ต้องสมดุลและทุกช่องตรวจสอบขึ้น OK
+ไฟล์ 3 ต้องแจ้งเตือนครบทุกจุดที่ใส่ไว้ แล้วสรุปผลให้ฉันสั้น ๆ</pre>
+</div>
+</section>
+
+<section aria-labelledby="h-map">
+<h2 id="h-map">พรอมท์แยกอยู่ตรงไหน</h2>
+<div class="map">
+<div><b>ไฟล์ 1 ระบบบัญชี</b><span>ขั้นที่ 1 ถึง 4</span></div>
+<div><b>ไฟล์ 2 รายการค้า</b><span>ขั้นที่ 5</span></div>
+<div><b>ไฟล์ 3 ไฟล์ทดสอบ</b><span>ขั้นที่ 6</span></div>
+<div><b>ตรวจสอบก่อนส่งมอบ</b><span>ขั้นที่ 7 ใช้กับทุกไฟล์</span></div>
+</div>
+</section>
+
+<section id="file1" aria-labelledby="h-file1">
+<h2 id="h-file1">ไฟล์ 1: ระบบบัญชี (สมุดรายวัน บัญชีแยกประเภท งบทดลอง)</h2>
+<p class="group-note">สั่งตามลำดับ 1 ถึง 4 ได้ผลลัพธ์เป็นไฟล์เดียว ขั้นถัดไปต่อยอดจากขั้นก่อนหน้า</p>
+
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 1: ตั้งต้นและผังบัญชี</h3><button class="copy" type="button" data-copy="p-s1">คัดลอก</button></div>
+<pre class="prompt" id="p-s1">ร้านของฉันชื่อ ร้าน FoRest Book ขายหนังสือวรรณกรรมเรื่องสั้นและนิยาย ซื้อมาขายไป ขายเฉพาะหน้าร้าน
+ไม่คิด VAT ทุนเริ่มต้น 900,000 บาท
+ช่วยสร้างไฟล์ Excel ระบบบัญชี เริ่มจากชีต "ผังบัญชี" ที่เหมาะกับร้านหนังสือ
+(สินทรัพย์ หนี้สิน ส่วนของเจ้าของ รายได้ ต้นทุนขาย ค่าใช้จ่าย)
+มีรหัสบัญชี ชื่อบัญชี หมวด และด้านปกติ เพิ่มบัญชีใหม่ได้ในแถวว่าง</pre>
+</div>
+
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 2: สมุดรายวัน 5 เล่ม</h3><button class="copy" type="button" data-copy="p-s2">คัดลอก</button></div>
+<pre class="prompt" id="p-s2">สร้างสมุดรายวัน 5 เล่มในไฟล์เดียวกัน แต่ละเล่มเป็นชีตแยก ได้แก่ ซื้อ ขาย รับเงิน จ่ายเงิน และทั่วไป
+- สมุดรายวันซื้อ: ซื้อเชื่อ เดบิตซื้อสินค้า เครดิตเจ้าหนี้การค้า
+- สมุดรายวันขาย: ขายหน้าร้านรายวัน 1 แถวต่อวัน แยกช่องเงินสด โอน/QR และขายเชื่อ
+- สมุดรายวันรับเงิน/จ่ายเงิน: ช่องเงินสด ช่องเงินฝากธนาคาร และรหัสบัญชีคู่
+- สมุดรายวันทั่วไป: สำหรับรายการที่ลงเล่มเฉพาะไม่ได้ ให้ 1 เอกสารมีหลายบรรทัดได้
+ไม่ต้องมีทะเบียนคู่ค้า ให้พิมพ์ชื่อลูกหนี้/เจ้าหนี้ในสมุดรายวันได้เลย
+แถว "รวมทั้งสิ้น" ให้อยู่ท้ายตาราง
+ทุกเล่มมีคอลัมน์ "ตรวจสอบ" แจ้งเตือนเมื่อข้อมูลไม่ครบหรือผิด
+ช่องที่กรอกเองใช้ตัวอักษรสีน้ำเงิน ช่องสูตรใช้สีดำ</pre>
+</div>
+
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 3: บัญชีแยกประเภท</h3><button class="copy" type="button" data-copy="p-s3">คัดลอก</button></div>
+<pre class="prompt" id="p-s3">สร้างบัญชีแยกประเภททั่วไป และบัญชีแยกประเภทย่อยลูกหนี้การค้า/เจ้าหนี้การค้า
+เมื่อบันทึกในสมุดรายวันเล่มใดก็ตาม ให้ระบบผ่านรายการไปบัญชีแยกประเภททั้งสองประเภทโดยอัตโนมัติด้วยสูตร
+ไม่ต้องกดปุ่มหรือใช้แมโคร แสดงยอดคงเหลือสะสม และให้บัญชีย่อยตรวจเทียบกับบัญชีคุมยอด 1130 และ 2110</pre>
+</div>
+
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 4: งบทดลองและการแจ้งเตือน</h3><button class="copy" type="button" data-copy="p-s4">คัดลอก</button></div>
+<pre class="prompt" id="p-s4">สร้างงบทดลองจากยอดคงเหลือของบัญชีแยกประเภท
+ถ้ายอดเดบิตไม่เท่ากับยอดเครดิต ให้แสดงแถบแจ้งเตือนสีแดงพร้อมยอดผลต่าง
+เพิ่มตารางตรวจสอบ: สมุดรายวันสมดุลไหม ผ่านรายการครบไหม ใช้รหัสบัญชีที่ไม่อยู่ในผังบัญชีไหม
+และบัญชีย่อยตรงกับบัญชีคุมยอดไหม</pre>
+</div>
+</section>
+
+<section id="file2" aria-labelledby="h-file2">
+<h2 id="h-file2">ไฟล์ 2: รายการค้า</h2>
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 5: รายการค้า</h3><button class="copy" type="button" data-copy="p-s5">คัดลอก</button></div>
+<pre class="prompt" id="p-s5">คิดรายการค้าอย่างน้อย 15 รายการ ครบทุกสมุดรายวัน (ซื้อ ขาย รับเงิน จ่ายเงิน ทั่วไป)
+บันทึกลงสมุดรายวันให้ครบ และทำชีตหรือไฟล์ "รายการค้า" แยกต่างหาก
+แสดงวันที่ เลขที่เอกสาร คำอธิบาย สมุดรายวันที่ลง เดบิต เครดิต และจำนวนเงิน
+เงื่อนไขเพิ่มเติม: ร้านขายทุกวัน และลูกหนี้ชื่อ ร้านคาเฟ่ เมเปิ้ลครัช ขายเชื่อ 2 วัน</pre>
+</div>
+</section>
+
+<section id="file3" aria-labelledby="h-file3">
+<h2 id="h-file3">ไฟล์ 3: ไฟล์ทดสอบรายการผิด</h2>
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 6: ไฟล์ทดสอบรายการผิด</h3><button class="copy" type="button" data-copy="p-s6">คัดลอก</button></div>
+<pre class="prompt" id="p-s6">ทำสำเนาไฟล์ระบบบัญชี แล้วใส่ข้อผิดพลาดไว้ 5-6 จุดให้ฉันทดสอบเอง เช่น
+เดบิตไม่เท่ากับเครดิต, ใช้รหัสบัญชีที่ไม่มีในผังบัญชี, ขายเชื่อโดยไม่ระบุชื่อลูกหนี้, ซื้อเชื่อโดยไม่ระบุชื่อเจ้าหนี้
+ต้องให้ระบบแจ้งเตือนทุกจุด ห้ามเฉลยในไฟล์ ให้แจ้งฉันในแชตเท่านั้น</pre>
+</div>
+</section>
+
+<section id="check" aria-labelledby="h-check">
+<h2 id="h-check">ตรวจสอบก่อนส่งมอบ</h2>
+<div class="card">
+<div class="card-head"><h3>ขั้นที่ 7: ตรวจสอบก่อนส่งมอบ</h3><button class="copy" type="button" data-copy="p-s7">คัดลอก</button></div>
+<pre class="prompt" id="p-s7">คำนวณสูตรใหม่ทั้งไฟล์และตรวจว่าไม่มีสูตรผิดพลาด
+ไฟล์ปกติต้องมียอดเดบิตเท่ากับยอดเครดิต และทุกช่องตรวจสอบขึ้น OK
+ไฟล์ทดสอบต้องแจ้งเตือนครบทุกจุดที่ใส่ไว้ แล้วสรุปผลให้ฉันสั้น ๆ</pre>
+</div>
+</section>
+
+<footer>ถ้าสั่งแยกทีละขั้น ให้แนบไฟล์จากขั้นก่อนหน้าไปด้วยทุกครั้ง เพื่อให้ AI ต่อยอดจากไฟล์เดิม</footer>
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-copy]');
+  if (!b) return;
+  var el = document.getElementById(b.getAttribute('data-copy'));
+  var text = el.textContent;
+  function reset() { setTimeout(function () { b.textContent = 'คัดลอก'; }, 1800); }
+  function done() { b.textContent = 'คัดลอกแล้ว'; reset(); }
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(el);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    b.textContent = 'เลือกข้อความแล้ว กดคัดลอกเอง'; reset();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+});
+</script>
+
+</body></html>
